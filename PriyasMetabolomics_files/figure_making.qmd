@@ -70,12 +70,17 @@ c25 <- c(
   "green1", "yellow4", "yellow3", "darkorange4", "brown"
 )
 
+henry_palette <- c("#C7C7C7FF","#1F77B4FF", "#FF7F0EFF", "#2CA02CFF", "#D62728FF", 
+                  "#9467BDFF", "#8C564BFF", "#E377C2FF", "deepskyblue4", "#BCBD22FF", 
+                  "#17BECFFF", "#AEC7E8FF", "#FFBB78FF", "#98DF8AFF", "#FF9896FF", 
+                  "#C5B0D5FF", "#C49C94FF", "#F7B6D2FF", "#9EDAE5FF", "#DBDB8DFF")
+
 # 2. Extract the exact number of colors needed from a paletteer palette
 # Format syntax: "package::palette"
 my_colors <- paletteer_d("dichromat::SteppedSequential_5", n = length(cc_names))
 
 # 3. Pair the names with the colors using setNames()
-named_palette <- setNames(as.character(c25), cc_names)
+named_palette <- setNames(as.character(henry_palette), cc_names)
 
 
 ```
@@ -146,13 +151,35 @@ fig2 <- plot_grid(chla_nov_depth_sa_box, sym_nov_depth_sa_box, richness_3_cat_bo
                   rel_widths=c(1, 1, 1, 1, 0.2), 
                   axis = "tblr", 
                   align="v", 
-                  label_size = 8, 
+                  label_size = 12, 
                   labels = c("A", "B", "C", "D"))
 
 fig2
 
 ggsave(plot = fig2, "fig2_01.pdf", width=8, height=10.0, units=c("in"), dpi=300)
 #print(fig3)
+```
+
+Figure 3: Ella's isotope box plots, Ella's isotope ellipse plots, my isotope scatter plots
+
+```{r}
+#iso_d15N_depth_sa_holo
+#iso_d13C_depth_sa_holo
+#iso_d13C_d15N
+#iso_rich_15n
+
+fig3 <- plot_grid(iso_d15N_depth_sa_holo, iso_d13C_depth_sa_holo, iso_d13C_d15N, iso_rich_15n, pcoa_legend,
+                  nrow=3, 
+                  rel_widths=c(1, 1, 1.2, 0.8, 1), 
+                  rel_heights = c(1, 1, 1, 1),
+                  axis = "tblr", 
+                  align="hv", 
+                  label_size = 12, 
+                  labels = c("A", "B", "C", "D"))
+
+fig3
+
+ggsave(plot = fig3, "fig3_01.pdf", width=8, height=10.0, units=c("in"), dpi=300)
 ```
 
 Figure (4?) Four variable importance plots

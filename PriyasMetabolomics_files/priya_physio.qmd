@@ -65,7 +65,13 @@ sym_chla_scatter_no_out <- ggplot(sym_chla_no_out, aes(x = sym_cm2, y = ug_chla_
 sym_chla_scatter_no_out
 ```
 
-```{r}
+```{r, fig.height = 6}
+
+label_chla_depthsa <- sym_chla %>%
+  group_by(depth_sa) %>%
+  summarize(max_y = max(ug_chla_cm, na.rm = TRUE)) %>%
+  mutate(letter = c("a", "a", "b"))
+
 chla_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=ug_chla_cm, fill = depth_sa))+
   geom_boxplot(outlier.shape = NA)+
   
@@ -83,18 +89,22 @@ chla_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=ug_chla_cm, fill =
     alpha = 0.8
   ) +
   
-  theme_classic(base_size = 22)+
+  theme_classic(base_size = 14)+
+  theme(axis.text.x = element_blank()) +
+  theme(axis.title.x = element_blank()) +
   
   labs(x = "Fragment symbiotic state", 
        y = "Chlorophyll a (ug per cm2)")+
   
-  stat_summary(data = sym_chla, 
-               aes(x = depth_sa, y = ug_chla_cm), 
-               geom = "text", 
-               fun = max, 
-               vjust = -0.5, 
-               size = 8,
-               label = c("a", "a", "b")) + 
+  geom_text(data = label_chla_depthsa, aes(x = depth_sa, y = Inf, label = letter, vjust = 1), inherit.aes = FALSE) +
+  
+  #stat_summary(data = sym_chla, 
+  #             aes(x = depth_sa, y = ug_chla_cm), 
+  #             geom = "text", 
+  #             fun = max, 
+   #            vjust = -0.5, 
+  #             size = 8,
+  #             label = c("a", "a", "b")) + 
   
   
   
@@ -108,9 +118,15 @@ chla_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=ug_chla_cm, fill =
 chla_nov_depth_sa_box
 ```
 
-```{r}
+```{r, fig.height = 6}
+
+label_sym_depthsa <- sym_chla %>%
+  group_by(depth_sa) %>%
+  summarize(max_y = max(sym_cm2, na.rm = TRUE)) %>%
+  mutate(letter = c("a", "b", "b"))
+
 sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=sym_cm2, fill = depth_sa))+
-  geom_boxplot(outlier.shape = NA)+
+  geom_boxplot(outlier.shape = NA) +
   
   geom_point(
     position = position_jitterdodge(
@@ -126,24 +142,18 @@ sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=sym_cm2, fill = dep
     alpha = 0.8
   ) +
   
-  theme_classic(base_size = 22)+
+  theme_classic(base_size = 14)+
+  theme(axis.text.x = element_blank()) +
+  theme(axis.title.x = element_blank()) +
   
   labs(x = "Fragment symbiotic state", 
-       y = "Symbiont density (# symbionts per cm2)")+
+       y = "Symbiont density (# symbionts per cm2)") +
   
-  stat_summary(data = sym_chla, 
-               aes(x = depth_sa, y = sym_cm2), 
-               geom = "text", 
-               fun = max, 
-               vjust = -0.5, 
-               size = 8,
-               label = c("a", "b", "b")) + 
+  scale_fill_manual(values = c("hotpink3","orange","blue")) +
   
-
-  theme(legend.position = "none")+
-  ylim(-0.2,7)+
+  geom_text(data = label_sym_depthsa, aes(x = depth_sa, y = Inf, label = letter, vjust = 1), inherit.aes = FALSE) +
   
-  scale_fill_manual(values = c("hotpink3","orange","blue")) 
+  theme(legend.position = "none")
 
 sym_nov_depth_sa_box
 ```

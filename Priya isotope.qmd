@@ -358,10 +358,15 @@ iso_ocu_div <- iso_ocu_merge |>
 ```
 
 ```{r}
-ggplot(iso_ocu_div, aes(x = Richness, y= diff_13C, color = depth_sa.x))+
+iso_rich_15n <- ggplot(iso_ocu_div, aes(x = Richness, y= diff_15N, color = depth_sa.x))+
   geom_point() +
   geom_smooth(method = "lm", se = FALSE, color = "black") +
-  stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") 
+  stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") +
+  scale_color_manual(values = c("Shallow Aposymbiotic" = "orange", "Shallow Symbiotic" = "blue", "Deep Aposymbiotic" = "hotpink3")) +
+  theme(legend.position = "none")
+
+iso_rich_15n
+
 
 ggplot(iso_ocu_div, aes(x = Entropy, y= diff_13C, color = depth_sa.x))+
   geom_point() +
@@ -377,8 +382,8 @@ symb_only_names <- names(num_df_ocu_symb_only)
 # "x22863_768_59077_10_971"
 
 
-host_only_with_id <- num_df_ocu_host_only |>
-  left_join(ocu_fin_div[,c(13,30)], by = "x22863_768_59077_10_971")
+#host_only_with_id <- num_df_ocu_host_only |>
+ # left_join(ocu_fin_div[,c(13,30)], by = "x22863_768_59077_10_971")
 
 metadata_ocu_fin <- iso_ocu_div |>
   select(sample_id,

@@ -129,7 +129,7 @@ significant_features_sym_plot <- significant_features_sym_plot |>
 
 ```{r}
 
-library(ggpattern)
+#library(ggpattern)
 
 
 vip_symbiont_density <- ggplot(significant_features_sym_plot, 
@@ -146,6 +146,8 @@ vip_symbiont_density <- ggplot(significant_features_sym_plot,
   pattern_density = 0.2,
   pattern_spacing = 0.03
   ) +
+  
+  scale_pattern_manual(values = c("Aposymbiotic" = "stripe", "Symbiotic" = "none")) +
   
 
   #geom_text(aes(label = Symbol), vjust = 0, hjust = 0, size = 4) +

@@ -364,7 +364,7 @@ ocu_fin_div_physio <- ocu_fin_div |>
 
 **In Poster, (in figure?)**
 
-```{r}
+```{r, fig.height = 6}
 
 #model_chl_rich <- lm(ug_chla_cm ~ Richness, data = ocu_fin_div_physio)
 #r_squared_chl_rich <- summary(model_chl_rich)$r.squared

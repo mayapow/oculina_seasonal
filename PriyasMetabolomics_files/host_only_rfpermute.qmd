@@ -234,11 +234,13 @@ symb_div_iso <- symb_only_div |>
 ```
 
 ```{r}
-ggplot(host_div_iso, aes(x = Richness, y= diff_13C, color = depth_sa.y))+
+rich_15n_point <- ggplot(host_div_iso, aes(x = Richness, y= diff_15N, color = depth_sa.y))+
   geom_point() +
   geom_smooth(method = "lm", se = FALSE, color = "black") +
   stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") +
   labs(title = "Host-only")
+
+rich_15n_point
 
 ggplot(host_div_iso, aes(x = Entropy, y= diff_13C, color = depth_sa.y))+
   geom_point() +
