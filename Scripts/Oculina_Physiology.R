@@ -2,7 +2,7 @@
 ##### Coral Physiology Oculina Seasonal Project#####
 
 #Maya Powell & Jamie Long & Ella Hennessey
-#Last edited Oct 14 2026
+#Last edited Dec 1 2026
 
 #install.packages(c("performance", "here"))
 #load libraries
@@ -25,7 +25,10 @@ library(SIBER)
 #install.packages("sf")
 library(sf)
 
-#===Isotopes, 4 plots: Host C and N, Algae C and N====
+
+#### SOLO SCATTER PLOTS BY DEPTH/SA ####
+
+#===Isotopes, 4 plots: Host C and N, Algae C and N, here is organization====
 #organizing data
 # function to calculate standard error (SE)
 se_fun <- function(x) {
@@ -53,7 +56,7 @@ depth_cols <- c(
   "Shallow Symbiotic" = "#0000FF"
 )
 
-#===HOST d13C by depth/sym or apo PLOT====
+#===HOST d13C by depth/sym or apo ====
 host_d13C_summary <- host %>%
   #separates corals into groups
   group_by(depth_sa) %>%
@@ -113,7 +116,8 @@ host_d13C_plot <- ggplot() +
 
 host_d13C_plot
 
-#===ALGAE d13C depth/sym or apo PLOT====
+
+#===ALGAE d13C depth/sym or apo ====
 algae_d13C_summary <- algae %>%
   group_by(depth_sa) %>%
   summarise(
@@ -161,7 +165,8 @@ algae_d13C_plot <- ggplot() +
 
 algae_d13C_plot
 
-#===HOST d15N depth/sym or apo PLOT====
+
+#===HOST d15N depth/sym or apo ====
 host_d15N_summary <- host %>%
   group_by(depth_sa) %>%
   summarise(
@@ -207,7 +212,8 @@ host_d15N_plot <- ggplot() +
   ) +
   labs(y = expression(delta^{15}*N~("\u2030")))
 
-#===ALGAE d15N depth/sym or apo PLOT====
+
+#===ALGAE d15N depth/sym or apo ====
 algae_d15N_summary <- algae %>%
   group_by(depth_sa) %>%
   summarise(
@@ -254,7 +260,7 @@ algae_d15N_plot <- ggplot() +
   labs(y = expression(delta^{15}*N~("\u2030")))
 
 
-#===ANOVA + TUKEY significance letters====
+#===ANOVA + TUKEY significance letters for plot====
 
 #install.packages("multcompView")
 #library(multcompView)
@@ -410,7 +416,7 @@ algae_d15N_plot <- add_letters(
 )
 
 
-#=== Combine into one four-panel!====
+#=== Combine into one four-panel plot!====
 library(grid)
 
 # Arrange plots
@@ -434,6 +440,8 @@ ggsave(
 )
 
 
+
+# these aren't super important, just used to visualize
 #===Host 15N/13C isotope scatter plot====
 
 #create scatterplot
@@ -605,7 +613,9 @@ ggsave(
 )
 
 
-#===SEPARATE HOST + ALGAE ISOTOPE PLOTS BY TREATMENT====
+
+
+#===SEPARATE HOST + ALGAE ISOTOPE PLOTS BY TREATMENT SIBER====
 
 isotope_combined <- bind_rows(
   host %>%
@@ -615,8 +625,8 @@ isotope_combined <- bind_rows(
 
 # Colors for host and algae
 tissue_cols <- c(
-  "Host" = "#52414C",
-  "Algae" = "#678D58")
+  "Host" = "#A69888",
+  "Algae" = "#9E4770")
 
 
 # Function to make the same plot for each treatment
@@ -744,7 +754,7 @@ three_panel_CN
 
 #save
 ggsave(
-  here("Output", "Nov_2024", "isotopes", "host_algae_CN_by_treatment.jpg"),
+  here("Output", "Nov_2024", "isotopes", "correct_colors", "host_algae_CN_by_treatment.jpg"),
   three_panel_CN, width = 18, height = 6.5,dpi = 300
 )
 
@@ -925,107 +935,98 @@ lapply(trts, function(t) {
   data.frame(treatment = t, overlap = o[["overlap"]])
 }) %>% bind_rows()
 
-#=== WIP! using trimmed isotope dataset to make SIBER plots====
 
-# Colors for host and algae
-tissue_cols <- c(
-  "Host" = "navy",
-  "Algae" = "hotpink2")
 
-# Function to make the same plot for each treatment
-# Using the trimmed dataset
-make_isotope_plot_trim <- function(group_name) {
-  group_data <- iso_trim %>%
-    filter(depth_sa == group_name)
+#PRIYA BELOW ARE IMPORTANT SIBER PLOTS
+#=== SIBER plots with ellipses fit to trimmed data ====
+
+tissue_cols <- c("Host" = "navy", "Algae" = "hotpink2")
+
+make_isotope_plot_trim <- function(group_name, show_outliers = TRUE) {
   
-  ggplot(
-    group_data,
-    aes(x = d13C, y = d15N, color = tissue)
-  ) +
+  kept    <- iso_trim    %>% filter(depth_sa == group_name)
+  dropped <- iso_flagged %>% filter(depth_sa == group_name, outlier)
+  
+  # axis limits from ALL points so outliers aren't cut off
+  lim_dat <- if (show_outliers) iso_flagged else iso_trim
+  
+  p <- ggplot(kept, aes(x = d13C, y = d15N, color = tissue)) +
     
-    # Individual isotope measurements
-    geom_point(
-      aes(shape = tissue), size = 3.5, alpha = 0.75) +
+    # retained points
+    geom_point(aes(shape = tissue), size = 3.5, alpha = 0.75) +
     
-    # Separate 95% ellipses for Host and Algae
-    stat_ellipse(
-      aes(group = tissue),
-      type = "norm",
-      level = 0.95,
-      linewidth = 1.2,
-      linetype = "solid") +
+    # 95% ellipses fit ONLY to retained points
+    stat_ellipse(aes(group = tissue), type = "norm", level = 0.95,
+                 linewidth = 1.2) +
     
-    # Colors and shapes
     scale_color_manual(values = tissue_cols) +
-    scale_shape_manual(
-      values = c("Host" = 16, "Algae" = 17)) +
+    scale_shape_manual(values = c("Host" = 16, "Algae" = 17)) +
     
-    # Same axis limits for all three plots
     coord_cartesian(
-      xlim = range(iso_trim$d13C, na.rm = TRUE) + c(-0.5, 0.5),
-      ylim = range(iso_trim$d15N, na.rm = TRUE) + c(-0.5, 0.5)) +
+      xlim = range(lim_dat$d13C, na.rm = TRUE) + c(-0.5, 0.5),
+      ylim = range(lim_dat$d15N, na.rm = TRUE) + c(-0.5, 0.5)) +
     
-    # Labels
-    labs(
-      title = group_name,
-      x = expression(delta^{13}*C~("\u2030 VPDB")),
-      y = expression(delta^{15}*N~("\u2030 Air")),
-      color = "Tissue",
-      shape = "Tissue"
-    )
+    labs(title = group_name,
+         x = expression(delta^{13}*C~("\u2030 VPDB")),
+         y = expression(delta^{15}*N~("\u2030 Air")),
+         color = "Tissue", shape = "Tissue") +      # <-- the missing "+"
     
-    # Formatting
     theme_bw(base_size = 20) +
-    theme(
-      panel.grid.major = element_blank(),
-      panel.grid.minor = element_blank(),
-      plot.title = element_text(size = 22, face = "bold", hjust = 0.5),
-      axis.title = element_text(size = 20),
-      axis.text = element_text(size = 14),
-      legend.position = "right")
+    theme(panel.grid.major = element_blank(),
+          panel.grid.minor = element_blank(),
+          plot.title = element_text(size = 22, face = "bold", hjust = 0.5),
+          axis.title = element_text(size = 20),
+          axis.text  = element_text(size = 14),
+          legend.position = "right")
+  
+  # excluded outliers as open symbols (not used for the ellipses)
+  if (show_outliers && nrow(dropped) > 0) {
+    p <- p + geom_point(data = dropped,
+                        aes(x = d13C, y = d15N, color = tissue),
+                        shape = 1, size = 3.5, stroke = 1.2,
+                        inherit.aes = FALSE, show.legend = FALSE)
+  }
+  p
 }
 
-# Generate the three trimmed plots
 plot_DApo_trim <- make_isotope_plot_trim("Deep Aposymbiotic")
 plot_SApo_trim <- make_isotope_plot_trim("Shallow Aposymbiotic")
 plot_SSym_trim <- make_isotope_plot_trim("Shallow Symbiotic")
 
+# same panel cleanup as your original figure
+plot_SApo_trim <- plot_SApo_trim + theme(axis.title.y = element_blank(),
+                                         axis.text.y  = element_blank(),
+                                         axis.ticks.y = element_blank())
+plot_SSym_trim <- plot_SSym_trim + theme(axis.title.y = element_blank(),
+                                         axis.text.y  = element_blank(),
+                                         axis.ticks.y = element_blank())
+plot_DApo_trim <- plot_DApo_trim + theme(axis.title.x = element_blank())
+plot_SApo_trim <- plot_SApo_trim + theme(axis.title.x = element_blank())
+plot_SSym_trim <- plot_SSym_trim + theme(axis.title.x = element_blank())
 
 library(ggpubr)
 
-# Combine all three trimmed plots
 three_panel_CN_trim <- ggarrange(
   plot_DApo_trim, plot_SApo_trim, plot_SSym_trim,
-  ncol = 3, nrow = 1,
-  labels = c("A", "B", "C"),
-  common.legend = TRUE,
-  legend = "bottom",
-  align = "hv"
-)
+  ncol = 3, nrow = 1, labels = c("A", "B", "C"),
+  common.legend = TRUE, legend = "bottom", align = "hv")
 
-# One shared x label
 three_panel_CN_trim <- annotate_figure(
   three_panel_CN_trim,
-  bottom = text_grob(
-    expression(delta^{13}*C~("\u2030 VPDB")),
-    size = 20
-  )
-)
+  bottom = text_grob(expression(delta^{13}*C~("\u2030 VPDB")), size = 20))
 
-# Display combined figure
 three_panel_CN_trim
 
 ggsave(
-  "three_panel_CN_trim.pdf",
-  plot = three_panel_CN_trim,
-  width = 18,
-  height = 6,
-  dpi = 300,
-  bg = "white"
+  here("Output", "Nov_2024", "isotopes", "three_panel_CN_trim.jpg"),
+  three_panel_CN_trim, width = 18, height = 6.5,dpi = 300
 )
 
 
 
+
+
+#stats
 #===DEEP APOSYMBIOTIC t test====
 # stitches host and algae tables together, matching rows by frag_id and depth_sa
 paired_isotopes <- inner_join(host, algae, by = c("frag_id", "depth_sa"))
@@ -1089,7 +1090,144 @@ t.test(
 
 
 
-#======Ash Free Dry Weight ========
+
+
+
+#===H-S====
+#===HOST - SYMBIONT (H - S) offsets====
+library(multcompView)   # needed by get_letters()
+
+paired_isotopes <- inner_join(host, algae, by = c("frag_id", "depth_sa")) %>%
+  mutate(d13C_diff = d13C_host - d13C_algae,
+         d15N_diff = d15N_host - d15N_algae)
+
+hs_cols <- c(
+  "Deep Aposymbiotic" = "#CD6090",
+  "Shallow Aposymbiotic" = "#FFA500",
+  "Shallow Symbiotic" = "#0000FF"
+)
+
+make_hs_plot <- function(col, ylab) {
+  summ <- paired_isotopes %>%
+    group_by(depth_sa) %>%
+    summarise(mean = mean(.data[[col]], na.rm = TRUE),
+              se   = se_fun(.data[[col]]), .groups = "drop")
+  
+  p <- ggplot() +
+    geom_jitter(data = paired_isotopes,
+                aes(x = depth_sa, y = .data[[col]], color = depth_sa),
+                width = 0.35, alpha = 0.65, size = 2.5) +
+    geom_errorbar(data = summ, aes(x = depth_sa, ymin = mean - se, ymax = mean + se),
+                  width = 0.18, linewidth = 1) +
+    geom_point(data = summ, aes(x = depth_sa, y = mean), size = 4) +
+    scale_color_manual(values = hs_cols) +
+    scale_x_discrete(labels = c("Deep Apo", "Shallow Apo", "Shallow Sym")) +
+    theme_bw(base_size = 22) +
+    theme(legend.position = "none",
+          axis.title.x = element_blank(),
+          axis.text.x = element_text(angle = 35, hjust = 1, size = 14),
+          panel.grid.major.x = element_blank(),
+          panel.grid.minor.x = element_blank()) +
+    labs(y = ylab)
+  
+  add_letters(p, paired_isotopes, summ, col,
+              get_letters(paired_isotopes, col))
+}
+
+hs_C <- make_hs_plot("d13C_diff", expression(delta^{13}*C~"(H - S)"))
+hs_N <- make_hs_plot("d15N_diff", expression(delta^{15}*N~"(H - S)"))
+
+hs_plot <- ggarrange(hs_C, hs_N, ncol = 2, labels = c("A", "B"))
+hs_plot
+
+ggsave(here("Output", "Nov_2024", "isotopes", "host_minus_sym_offsets.jpg"),
+       hs_plot, width = 14, height = 7, dpi = 600)
+
+
+
+
+#===Chlorophyll a ====
+
+##READ IN DATA HERE!!
+sym_chla <- read.csv(here("Data", "Nov_2024", "oculina_nov24_physio.csv"))
+
+#===chl a by depth/sa====
+chla_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=ug_chla_cm, fill = depth_sa))+
+  geom_boxplot()+
+  geom_jitter(alpha=0.8, width=0.2)+
+  theme_classic(base_size = 22)+
+  labs(x = "Fragment symbiotic state", y = "Chlorophyll a (ug per cm2)")+
+  stat_summary(data = sym_chla, aes(x = depth_sa, y = ug_chla_cm), geom = "text", fun = max, vjust = -0.5, size = 8,
+               label = c("a", "a", "b"))+ 
+  #EDIT LETTERS FOR EACH GRAPH - MAKE SURE THEY MATCH WITH STATS!!
+  #SAME LETTERS = SAME (not sig dif from eachother)
+  #DIF LETTERS = SIGNFICANTLY DIFFERENT FROM EACHOTHER
+  theme(legend.position = "none")+
+  ylim(-0.2,7)+ #ELLA - EDIT Y LIMIT IF IT CUTS OFF LETTERS ON THE TOP
+  #MAKE SURE YOU DON'T GET THE WARNING THAT IT REMOVES ANY DATA (here, when I put Y=0, it got rid of a few)
+  scale_fill_manual(values = c("#CD6090","#FFA500","#0000FF")) #ella change the colors here as you'd like
+chla_nov_depth_sa_box
+ggsave(here("Output", "Nov_2024","chl a", "correct_colors", "chla_nov_depth_sa_box.jpg"), device = "jpg", h = 6, w = 10, chla_nov_depth_sa_box)
+
+#===chla per symbiont by depth/sa====
+chla_sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=chla_pg_sym, fill = depth_sa))+
+  geom_boxplot()+
+  geom_jitter(alpha=0.8, width=0.2)+
+  theme_classic(base_size = 22)+
+  stat_summary(data = sym_chla, aes(x = depth_sa, y = ug_chla_cm), geom = "text", fun = max, vjust = -0.5, size = 8,
+               label = c("a", "a", "b"))+ 
+  labs(x = "Fragment symbiotic state", y = "Chlorophyll a (pg per symbiont cell)")+
+  theme(legend.position = "none")+
+  scale_fill_manual(values = c("#CD6090","#FFA500","#0000FF")) #ella change the colors here as you'd like
+chla_sym_nov_depth_sa_box
+ggsave(here("Output", "Nov_2024","chl a", "correct_colors","chla_sym_nov_depth_sa_box.jpg"), device = "jpg", h = 6, w = 10, chla_sym_nov_depth_sa_box)
+
+#===symbiont density by depth/sa====
+sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y = sym_cm2, fill = depth_sa)) +
+  geom_boxplot(outlier.shape = NA) +   # hides boxplot outlier dots so they don't double up with the jitter
+  geom_jitter(alpha = 0.8, width = 0.2) +
+  stat_summary(geom = "text", fun = function(x) max(x, na.rm = TRUE),
+               vjust = -0.5, size = 8,
+               label = c("a", "b", "b")) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.12))) +   # headroom so letters aren't clipped
+  theme_classic(base_size = 22) +
+  labs(x = "Fragment symbiotic state", y = expression("Symbiont density (cells"~cm^{-2}*")")) +
+  theme(legend.position = "none") +
+  scale_fill_manual(values = c("#CD6090", "#FFA500", "#0000FF"))
+sym_nov_depth_sa_box
+ggsave(here("Output", "Nov_2024","chl a", "correct_colors","sym_nov_depth_sa_box.jpg"), device = "jpg", h = 6, w = 10, sym_nov_depth_sa_box)
+
+#===PROB DONT NEED -- linear plot comparing symbiont density vs chlorophyll a across all 3 groups====
+sym_chla_scatter <- ggplot(sym_chla, aes(x = sym_cm2, y = ug_chla_cm, fill = depth_sa)) +
+  geom_point(color='black', shape = 21) +
+  scale_fill_manual(values = c("#CD6090","#FFA500","#0000FF"))+
+  theme_bw(base_size = 22) +
+  geom_smooth(aes(x = sym_cm2, y = ug_chla_cm, group = 1),
+              method = "lm", se = TRUE, color = "black", linewidth = 1.1) +
+  labs(x = "Symbiont density (cells per cm2)", 
+       y = "Chlorophyll a (ug per cm2)", 
+       fill = "Fragment symbiotic state")
+sym_chla_scatter
+#ggsave(here("Output", "Nov_2024","chl a", "correct_colors","sym_chla_scatter.jpg"), device = "jpg", h = 6, w = 10, sym_chla_scatter)
+ggsave(
+  filename = here("Output", "Nov_2024", "sym_chla_scatter.jpg"),
+  plot     = sym_chla_scatter,
+  device   = "jpg",
+  h        = 6,
+  w        = 10
+)
+
+
+
+
+
+
+
+
+
+#===Everything below this you should not need! Was for my 395 and seasonal work====
+
+#NOT USING ======Ash Free Dry Weight ========
 
 #read in metadata
 phys_meta <- read.csv(here("Data", "Nov_2024", "oculina_nov24_chla.csv"))
