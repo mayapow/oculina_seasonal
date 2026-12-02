@@ -760,8 +760,8 @@ ggsave(
 
 
 
-#===SIGNIFICANCE TESTS, for SIBER, host vs algae by treatment====
 
+#===SIGNIFICANCE TESTS, for SIBER, host vs algae by treatment====
 #===function for SEAc of 95%=====
 seac95 <- function(x, y, level = 0.95) {
   ok <- complete.cases(x, y); x <- x[ok]; y <- y[ok]
@@ -1027,6 +1027,8 @@ ggsave(
 
 
 #stats
+
+#t tests: asking if a host or algae sample from the same fragment differ in avg isotope value
 #===DEEP APOSYMBIOTIC t test====
 # stitches host and algae tables together, matching rows by frag_id and depth_sa
 paired_isotopes <- inner_join(host, algae, by = c("frag_id", "depth_sa"))
@@ -1222,6 +1224,49 @@ ggsave(
 
 
 
+
+#===stats====
+# 1) Chl a 
+chla_frag_aov <- aov(ug_chla_cm ~ sa_frag, data = sym_chla_shallow)
+summary(chla_frag_aov)
+Anova(chla_frag_aov)
+
+# Df Sum Sq Mean Sq F value   Pr(>F)    
+#             Df Sum Sq Mean Sq F value   Pr(>F)    
+# sa_frag      1  19.84  19.844   27.44 2.53e-06 ***
+# Residuals   56  40.49   0.723  
+
+# 2) Symbiont density
+sym_frag_aov <- aov(sym_cm2 ~ sa_frag, data = sym_chla_shallow)
+summary(sym_frag_aov)
+Anova(sym_frag_aov)
+
+#             Df    Sum Sq   Mean Sq F value Pr(>F)  
+# sa_frag      1 1.294e+12 1.294e+12    3.85 0.0547 .
+# Residuals   56 1.883e+13 3.362e+11        
+
+# 3) Chl a per symbiont
+chla_sym_frag_aov <- aov(chla_pg_sym ~ sa_frag, data = sym_chla_shallow)
+summary(chla_sym_frag_aov)
+Anova(chla_sym_frag_aov)
+
+#             Df Sum Sq Mean Sq F value  Pr(>F)   
+# sa_frag      1   54.2   54.20    9.67 0.00294 **
+# Residuals   56  313.9    5.61    
+
+# means and SE for chl a and sym density
+sym_chla_shallow %>%
+  group_by(sa_frag) %>%
+  summarise(n = n(),
+            chla_mean = mean(ug_chla_cm, na.rm = TRUE),
+            chla_se   = sd(ug_chla_cm, na.rm = TRUE) / sqrt(n),
+            sym_mean  = mean(sym_cm2, na.rm = TRUE),
+            sym_se    = sd(sym_cm2, na.rm = TRUE) / sqrt(n))
+
+#sa_frag          n  mean    se
+#<chr>        <int> <dbl> <dbl>
+#  1 Aposymbiotic    29 0.827 0.316
+#2 Symbiotic       29 2.76  0.536
 
 
 
