@@ -432,8 +432,8 @@ ggplot(iso_ocu_div_host, aes(x = Entropy, y= diff_15N, color = depth_sa.x))+
 ```
 
 ```{r}
-#num_df_iso_n15_host <- host_div_iso[,-c(1266:1277, 1279:1281)]
-#rfp_iso_n15_host <- rfPermute(diff_15N ~., data = num_df_iso_n15_host, na.action = na.omit, ntree = 500, num.rep = 100)
+num_df_iso_n15_host <- host_div_iso[,-c(1266:1277, 1279:1281)]
+rfp_iso_n15_host <- rfPermute(diff_15N ~., data = num_df_iso_n15_host, na.action = na.omit, ntree = 500, num.rep = 100)
 
 #print(rfp_iso_n15_host)
 rfp_iso_n15_host_obj <- as.randomForest(rfp_iso_n15_host)
@@ -476,12 +476,15 @@ log2FC_n15_df_host <- data.frame(
 ```
 
 ```{r}
+
+#library(ggpattern)
+
 sig_feat_n15_joined_host <- log2FC_n15_df_host |>
   inner_join(feats_with_classes, join_by(metabolite.Feature == metabolite)) |>
   select(metabolite.Feature, 
          `metabolite..IncMSE`, 
-         compound_class, 
-         origin, 
+         compound_superclass, 
+         refined_origin, 
          npc_number_superclass,
          log2FC) |>
      mutate(Sign = if_else(log2FC > 0, "Aposymbiotic", "Symbiotic"))
@@ -490,10 +493,10 @@ sig_feat_n15_plot_host <- sig_feat_n15_joined_host |>
   arrange(desc(`metabolite..IncMSE`)) |>
   slice_head(n = 25)
 
-ggplot(sig_feat_n15_plot_host, 
+sig_feat_n15_host_barplot <- ggplot(sig_feat_n15_plot_host, 
        aes(x = reorder(metabolite.Feature, `metabolite..IncMSE`), 
            y = `metabolite..IncMSE`,
-           fill = compound_class,
+           fill = compound_superclass,
            pattern = Sign
            )) +
   
@@ -502,14 +505,15 @@ ggplot(sig_feat_n15_plot_host,
   pattern_spacing = 0.03
   ) +
   
-  scale_fill_manual(values = c("#C969A1FF", "#CE4441FF", "#EE8577FF", "#EB7926FF", "#FFBB44FF", "#859B6CFF", "#62929AFF", "#004F63FF", "#122451FF")
-) +
+  scale_fill_manual(values = named_palette) +
   
   coord_flip() +  # Flip for better readability
   labs(title = "Variable Importance after rfPermute for n15 difference regression of host-only features",
        x = "Feature",
        y = "% Increase MSE") +
   theme_minimal()
+
+sig_feat_n15_host_barplot
 
 ```
 
