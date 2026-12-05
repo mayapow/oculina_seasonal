@@ -50,7 +50,8 @@ cc_names <- c(
 "Meroterpenoids",
 "Glycerolipids",
 "Steroids",
-"Phosphatidylglyceroethanolamines"
+"Phosphatidylglyceroethanolamines",
+"Phosphatidylglycerocholines"
 )
 
 stepped_seq_5 <- c(
@@ -185,21 +186,37 @@ ggsave(plot = fig3, "fig3_01.pdf", width=8, height=10.0, units=c("in"), dpi=300)
 
 Figure (4?) Four variable importance plots
 
-```{r, fig.height = 10, fig.width = 12}
+```{r}
 
 
 #sig_feat_n15_host_barplot
-fig4 <- plot_grid(vip_phen, vip_depthsa, vip_chlor, vip_symbiont_density, vip_leg,sig_feat_n15_host_barplot
-                  nrow=3, 
-                  rel_widths=c(1, 1, 1, 1, 1), 
+fig4_top <- plot_grid(vip_phen, vip_depthsa, vip_chlor,
+                  nrow=1, 
                   axis = "tblr", 
                   align="hv", 
-                  label_size = 8, 
-                  labels = c("A", "B", "C", "D"))
+                  label_size = 12, 
+                  labels = c("A", "B", "C"))
 
-#fig0 <- plot_grid(vip_leg)
 
-#fig0
+fig4_bottom <- plot_grid(vip_symbiont_density,  sig_feat_n15_host_barplot, sig_feat_c13_host_barplot,
+                         nrow = 1,
+                         label_size = 12,
+                         labels = c("D", "E", "F")
+                         )
+
+#fig4_bottom
+
+fig4 <- plot_grid(fig4_top, 
+                  fig4_bottom, 
+                  vip_leg,
+                  nrow = 3)
+
 fig4
 
+
+
+```
+
+```{r}
+ggsave(plot = fig4, "fig4_01.pdf", width=8, height=10.0, units=c("in"), dpi=300)
 ```

@@ -91,6 +91,7 @@ vip_depthsa <- ggplot(sig_feat_dep_plot, aes(
        x = "Feature",
        y = "Mean Decrease in Accuracy") +
   theme_minimal()+
+  theme(plot.title = element_text(size = 12)) +
   theme(legend.position = "none")
 
 vip_depthsa

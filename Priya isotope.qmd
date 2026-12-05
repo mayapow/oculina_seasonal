@@ -358,21 +358,28 @@ iso_ocu_div <- iso_ocu_merge |>
 ```
 
 ```{r}
-iso_rich_15n <- ggplot(iso_ocu_div, aes(x = Richness, y= diff_15N, color = depth_sa.x))+
+#library(ggpubr)
+iso_rich_15n <- ggplot(iso_ocu_div, aes(x = Entropy, y= diff_15N, color = depth_sa.x))+
   geom_point() +
   geom_smooth(method = "lm", se = FALSE, color = "black") +
   stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") +
   scale_color_manual(values = c("Shallow Aposymbiotic" = "orange", "Shallow Symbiotic" = "blue", "Deep Aposymbiotic" = "hotpink3")) +
-  theme(legend.position = "none")
+  theme_minimal() +
+  theme(legend.position = "none") 
+  
 
 iso_rich_15n
 
 
-ggplot(iso_ocu_div, aes(x = Entropy, y= diff_13C, color = depth_sa.x))+
+iso_rich_13C <- ggplot(iso_ocu_div, aes(x = Entropy, y= diff_13C, color = depth_sa.x))+
   geom_point() +
   geom_smooth(method = "lm", se = FALSE, color = "black") +
-  stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") 
+  stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") +
+  scale_color_manual(values = c("Shallow Aposymbiotic" = "orange", "Shallow Symbiotic" = "blue", "Deep Aposymbiotic" = "hotpink3")) +
+  theme_minimal() +
+  theme(legend.position = "none") 
 
+iso_rich_13C
 ```
 
 ```{r}
@@ -431,6 +438,72 @@ ggplot(iso_ocu_div_host, aes(x = Entropy, y= diff_15N, color = depth_sa.x))+
 
 ```
 
+15N and 13C vs \[chla\] and symb density
+
+```{r}
+iso_chla_15n <- ggplot(iso_ocu_div, aes(x = ug_chla_cm, y= diff_15N, color = depth_sa.x))+
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") +
+  scale_color_manual(values = c("Shallow Aposymbiotic" = "orange", "Shallow Symbiotic" = "blue", "Deep Aposymbiotic" = "hotpink3")) +
+  theme_minimal() +
+  theme(legend.position = "none") 
+  
+
+iso_chla_15n
+
+
+iso_sym_15n <- ggplot(iso_ocu_div, aes(x = sym_cm2, y= diff_15N, color = depth_sa.x))+
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  
+  stat_cor(aes(group = 1), 
+           method = "pearson", 
+           label.x.npc = "left", 
+           label.y.npc = "top")+
+  
+  
+  scale_color_manual(values = c("Shallow Aposymbiotic" = "orange", "Shallow Symbiotic" = "blue", "Deep Aposymbiotic" = "hotpink3")) +
+  theme_minimal() +
+  theme(legend.position = "none") 
+
+
+iso_sym_15n
+
+```
+
+```{r}
+iso_chla_13c <- ggplot(iso_ocu_div, aes(x = ug_chla_cm, y= diff_13C, color = depth_sa.x))+
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  stat_cor(aes(group = 1), method = "pearson", label.x.npc = "left", label.y.npc = "top") +
+  scale_color_manual(values = c("Shallow Aposymbiotic" = "orange", "Shallow Symbiotic" = "blue", "Deep Aposymbiotic" = "hotpink3")) +
+  theme_minimal() +
+  theme(legend.position = "none") 
+  
+
+iso_chla_13c
+
+
+iso_sym_13c <- ggplot(iso_ocu_div, aes(x = sym_cm2, y= diff_13C, color = depth_sa.x))+
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE, color = "black") +
+  
+  stat_cor(aes(group = 1), 
+           method = "pearson", 
+           label.x.npc = "left", 
+           label.y.npc = "top")+
+  
+  
+  scale_color_manual(values = c("Shallow Aposymbiotic" = "orange", "Shallow Symbiotic" = "blue", "Deep Aposymbiotic" = "hotpink3")) +
+  theme_minimal() +
+  theme(legend.position = "none") 
+
+
+iso_sym_13c
+
+```
+
 ```{r}
 num_df_iso_n15_host <- host_div_iso[,-c(1266:1277, 1279:1281)]
 rfp_iso_n15_host <- rfPermute(diff_15N ~., data = num_df_iso_n15_host, na.action = na.omit, ntree = 500, num.rep = 100)
@@ -482,6 +555,7 @@ log2FC_n15_df_host <- data.frame(
 sig_feat_n15_joined_host <- log2FC_n15_df_host |>
   inner_join(feats_with_classes, join_by(metabolite.Feature == metabolite)) |>
   select(metabolite.Feature, 
+         feature_id,
          `metabolite..IncMSE`, 
          compound_superclass, 
          refined_origin, 
@@ -491,27 +565,33 @@ sig_feat_n15_joined_host <- log2FC_n15_df_host |>
 
 sig_feat_n15_plot_host <- sig_feat_n15_joined_host |>
   arrange(desc(`metabolite..IncMSE`)) |>
+  mutate(Symbol  = case_when(Sign == "Aposymbiotic" ~ "*")) |>
   slice_head(n = 25)
 
 sig_feat_n15_host_barplot <- ggplot(sig_feat_n15_plot_host, 
-       aes(x = reorder(metabolite.Feature, `metabolite..IncMSE`), 
+       aes(x = reorder(feature_id, `metabolite..IncMSE`), 
            y = `metabolite..IncMSE`,
-           fill = compound_superclass,
-           pattern = Sign
+           fill = compound_superclass
+           #pattern = Sign
            )) +
   
-  geom_col_pattern(
-  pattern_density = 0.2,
-  pattern_spacing = 0.03
-  ) +
+  geom_col() +
+  
+  
+  geom_text(aes(label = Symbol), vjust = 0.75, hjust = -0.75, size = 5) +
+ # scale_pattern_manual(values = c("Aposymbiotic" = "stripe", "Symbiotic" = "none")) +
   
   scale_fill_manual(values = named_palette) +
   
   coord_flip() +  # Flip for better readability
-  labs(title = "Variable Importance after rfPermute for n15 difference regression of host-only features",
+  
+  labs(title = "N15(H-S) Host Features",
        x = "Feature",
        y = "% Increase MSE") +
-  theme_minimal()
+  
+  theme_minimal() +
+   theme(plot.title = element_text(size = 12)) +
+  theme(legend.position = "none") 
 
 sig_feat_n15_host_barplot
 
@@ -618,5 +698,95 @@ comp_class_names_phys <- list(unique(
 
 comp_class_names <- unique(comp_class_names_phen, comp_class_names_phys)
 comp_class_names
+
+```
+
+13C host-only rfpermute
+
+```{r}
+num_df_iso_c13_host <- host_div_iso[,-c(1266:1278, 1280:1281)]
+rfp_iso_c13_host <- rfPermute(diff_13C ~., data = num_df_iso_c13_host, na.action = na.omit, ntree = 500, num.rep = 100)
+
+#print(rfp_iso_n15_host)
+rfp_iso_c13_host_obj <- as.randomForest(rfp_iso_c13_host)
+
+rfp_iso_c13_host_obj$rsq
+#rfp_iso_n15_host_obj$mse
+
+rfp_table_iso_c13_host <- as.data.frame(importance(rfp_iso_c13_host))  # Convert to a data frame
+rfp_table_iso_c13_host <- tibble::rownames_to_column(rfp_table_iso_c13_host, var = "Feature")
+#print(rfp_iso_n15_host)  # Display in console
+
+sig_feats_c13_host <- rfp_table_iso_c13_host %>% filter(`%IncMSE.pval` < 0.05)  # Adjust p-value threshold as needed
+
+#print(sig_feats_n15_host)
+```
+
+```{r}
+sig_rows_c13_host <- sig_feats_c13_host$Feature
+
+num_df_sig_c13_host <- data.matrix(num_df_final |>
+  select(all_of(sig_rows_c13_host)))
+
+log2FC_c13_host <- sapply(sig_rows_c13_host, function(met){
+  
+  B_vals  <- (num_df_sig_c13_host[ocu_final$bleaching == "B", met])
+  NB_vals <- (num_df_sig_c13_host[ocu_final$bleaching == "NB", met])
+
+  mean_B  <- mean(B_vals,  na.rm = TRUE)
+  mean_NB <- mean(NB_vals, na.rm = TRUE)
+
+  log2(mean_B / mean_NB)
+})
+
+log2FC_c13_df_host <- data.frame(
+  metabolite = sig_feats_c13_host,
+  log2FC = log2FC_c13_host
+)
+
+```
+
+```{r}
+#library(ggpattern)
+
+sig_feat_c13_joined_host <- log2FC_c13_df_host |>
+  inner_join(feats_with_classes, join_by(metabolite.Feature == metabolite)) |>
+  select(metabolite.Feature, 
+         feature_id,
+         `metabolite..IncMSE`, 
+         compound_superclass, 
+         refined_origin, 
+         npc_number_superclass,
+         log2FC) |>
+     mutate(Sign = if_else(log2FC > 0, "Aposymbiotic", "Symbiotic"))
+
+sig_feat_c13_plot_host <- sig_feat_c13_joined_host |>
+  mutate(Symbol  = case_when(Sign == "Aposymbiotic" ~ "*")) |>
+  arrange(desc(`metabolite..IncMSE`)) |>
+  slice_head(n = 25)
+
+sig_feat_c13_host_barplot <- ggplot(sig_feat_c13_plot_host, 
+       aes(x = reorder(feature_id, `metabolite..IncMSE`), 
+           y = `metabolite..IncMSE`,
+           fill = compound_superclass
+           #pattern = Sign
+           )) +
+  
+  geom_col() +
+  
+  geom_text(aes(label = Symbol), vjust = 0.75, hjust = -0.75, size = 5) +
+  #scale_pattern_manual(values = c("Aposymbiotic" = "stripe", "Symbiotic" = "none")) +
+  
+  scale_fill_manual(values = named_palette) +
+  
+  coord_flip() +  # Flip for better readability
+  labs(title = "C13(H-S) Host Features",
+       x = "Feature",
+       y = "% Increase MSE") +
+  theme_minimal() +
+  theme(plot.title = element_text(size = 12)) +
+  theme(legend.position = "none") 
+
+sig_feat_c13_host_barplot
 
 ```

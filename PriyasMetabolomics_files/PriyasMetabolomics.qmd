@@ -373,6 +373,7 @@ vip_phen <- ggplot(sig_feat_phen_plot,
        x = "Feature",
        y = "Mean Decrease in Accuracy") +
   theme_minimal() +
+  theme(plot.title = element_text(size = 12)) +
   theme(legend.position = "none")
 
 vip_phen
@@ -491,10 +492,11 @@ vip_chlor <- ggplot(significant_features_chlor_plot,
   #geom_text(aes(label = Symbol), vjust = 0, hjust = 0, size = 4) +
   
   coord_flip() +  # Flip for better readability
-  labs(title = "Chloropyll Regression",
+  labs(title = "Chloropyll a Concentration",
        x = "Feature",
-       y = "Percent Increase in Mean Squared Error") +
+       y = "% Increase MSE") +
   theme_minimal() +
+  theme(plot.title = element_text(size = 12)) +
   theme(legend.position = "none")
 
 vip_chlor
