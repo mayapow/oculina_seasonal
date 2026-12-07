@@ -302,7 +302,7 @@ letters_df_richness <- data.frame(
 )
 ```
 
-**In Poster, (in figure?)**
+**In Poster, (in figure)**
 
 ```{r}
 #ocu_fin_div_depthsa <- ocu_fin_div_depthsa |>
@@ -335,7 +335,6 @@ richness_2_cat_box <- ggplot(ocu_fin_div_depthsa, aes(x = depth_sa, y = Richness
 geom_text(data = letters_df_richness, aes(x = group, y = Inf, label = letter, vjust = 1), inherit.aes = FALSE) +
   labs(
    # subtitle = paste("ANOVA p-value:", format.pval(p_val, digits = 3)),
-    x = "Fragment symbiotic state",
     y = "Metabolite Richness",
     fill = "Fragment symbiotic state"
   ) 

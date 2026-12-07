@@ -124,16 +124,20 @@ print(permanova_fin)
 
 ```
 
-PERMANOVA without outliers **on 'oculina_final'**:
+PERMANOVA without outliers **on 'oculina_final', depth_sa**:
 
 ```{r}
-permanova_fin_no_out <- adonis2(braycurtis_fin_no_out ~ bleaching, data = oculina_final[-c(32, 34, 57, 61),], permutations = 999)
+#outliers: D2-A, D4-A, S16-A, S18-A
+permanova_fin_no_out <- adonis2(braycurtis_fin_depthsa_no_out ~ depth_sa, data = oculina_final[-c(32, 34, 57, 61),], permutations = 999)
 
 # Display the results
 print(permanova_fin_no_out)
+
+
+#R^2 = 0.19, P < 0.05
 ```
 
-PCoA with outliers on oculina_final with three categories: depth_sa
+PCoA with outliers on oculina_final with three categories: depth_sa;
 
 ```{r}
 
@@ -177,7 +181,7 @@ pcoa_oculina_fin_depthsa <-ggplot(data = pcoa_df_ocu_fin_depthsa, aes(x = PC1, y
 pcoa_oculina_fin_depthsa
 ```
 
-same as above, without outliers:
+**same as above, without outliers, in figure**
 
 ```{r}
 
@@ -201,6 +205,10 @@ pcoa_df_ocu_fin_depthsa_no_out <- data.frame(
 )
 
 
+
+```
+
+```{r}
 pcoa_oculina_fin_depthsa_no_out <-ggplot(data = pcoa_df_ocu_fin_depthsa_no_out, aes(x = PC1, y = PC2, color = depth_sa)) + 
   geom_point() +
  
@@ -210,12 +218,23 @@ pcoa_oculina_fin_depthsa_no_out <-ggplot(data = pcoa_df_ocu_fin_depthsa_no_out, 
   theme(plot.margin=ggplot2::margin(t=5,b=2,r=5,l=5,unit="pt"),
         ) +
   #theme(legend.position = "none") +
+  
+  annotate(
+    "text",
+    x = Inf, y = -Inf,
+    label = "R^2 = 0.19, P < 0.05",
+    hjust = 2.7,   # Nudges left from the right edge
+    vjust = -0.8,  # Nudges up from the bottom edge
+    size = 6
+  ) +
+
 
   labs(
        x = paste("PC1 ", sprintf("%.1f%%", variance_explained_fin_depthsa_no_out[1])),
        y = paste("PC2 ", sprintf("%.1f%%", variance_explained_fin_depthsa_no_out[2])),
        color = "Symbiotic State"
        ) +
+    
   theme(plot.margin=ggplot2::margin(t=8,b=8,r=15,l=20,unit="pt")) +
   theme(legend.position =  "none") 
 
@@ -223,7 +242,6 @@ pcoa_oculina_fin_depthsa_no_out <-ggplot(data = pcoa_df_ocu_fin_depthsa_no_out, 
 
    
 pcoa_oculina_fin_depthsa_no_out
-
 ```
 
 random forest model to predict bleaching phenotype using all metabolites **on 'oculina'**:

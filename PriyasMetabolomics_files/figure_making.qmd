@@ -101,7 +101,7 @@ feats_in_vip <- feats_stats_oculina |>
 feat_stat_plot <- ggplot(feats_in_vip, aes(x = sum, y = compound_superclass, fill = compound_superclass)) +
   geom_col() +
   scale_fill_manual(values = named_palette) +
-  theme(legend.position = "bottom")
+  theme(legend.position = "right")
 
 feat_stat_plot
 
@@ -147,8 +147,10 @@ Figure (2): Ella's two physio box plots, my richness box plot, my PCoA no outlie
 #richness_3_cat_box
 #pcoa_oculina_fin_depthsa_no_out
 
+pcoa_oculina_fin_depthsa_no_out
 
-fig2 <- plot_grid(chla_nov_depth_sa_box, sym_nov_depth_sa_box, richness_3_cat_box, pcoa_oculina_fin_depthsa_no_out, pcoa_legend,
+
+fig2 <- plot_grid(chla_nov_depth_sa_box, sym_nov_depth_sa_box, richness_2_cat_box, pcoa_oculina_fin_depthsa_no_out, pcoa_legend,
                   nrow=3, 
                   rel_widths=c(1, 1, 1, 1, 0.2), 
                   axis = "tblr", 
@@ -169,19 +171,35 @@ Figure 3: Ella's isotope box plots, Ella's isotope ellipse plots, my isotope sca
 #iso_d13C_depth_sa_holo
 #iso_d13C_d15N
 #iso_rich_15n
+#iso_rich_13C
+#iso_sym_15n
+#iso_chla_15n
+#iso_sym_13c
+#iso_chla_13c
 
-fig3 <- plot_grid(iso_d15N_depth_sa_holo, iso_d13C_depth_sa_holo, iso_d13C_d15N, iso_rich_15n, pcoa_legend,
-                  nrow=3, 
-                  rel_widths=c(1, 1, 1.2, 0.8, 1), 
+fig3_top <- plot_grid(iso_d15N_depth_sa_holo, iso_d13C_depth_sa_holo, 
+                  iso_rich_15n, iso_rich_13C,
+                  nrow = 2,
+                  rel_widths=c(1, 1, 1, 1), 
                   rel_heights = c(1, 1, 1, 1),
                   axis = "tblr", 
                   align="hv", 
                   label_size = 12, 
                   labels = c("A", "B", "C", "D"))
 
-fig3
+fig3_bot <- plot_grid(iso_d13C_d15N,
+                      label_size = 12,
+                      labels = c("E"))
 
-ggsave(plot = fig3, "fig3_01.pdf", width=8, height=10.0, units=c("in"), dpi=300)
+
+fig3 <- plot_grid(fig3_top, fig3_bot,
+                  nrow = 2,
+                  rel_widths = c(1, 1),
+                  axis = "tblr",
+                  align = "hv")
+
+
+ggsave(plot = fig3, "fig3_02.pdf", width=5, height=8, units=c("in"), dpi=300)
 ```
 
 Figure (4?) Four variable importance plots
@@ -219,4 +237,13 @@ fig4
 
 ```{r}
 ggsave(plot = fig4, "fig4_01.pdf", width=8, height=10.0, units=c("in"), dpi=300)
+```
+
+```{r}
+fig4_v2 <- plot_grid(vip_phen, vip_depthsa, vip_leg, vip_chlor,vip_symbiont_density,  sig_feat_n15_host_barplot, sig_feat_c13_host_barplot, 
+                     nrow = 4,
+                     label_size = 12,
+                     labels = c("A", "B", "C", "D", "E", "F"))
+
+ggsave(plot = fig4_v2, "fig4_02.pdf", width=8, height=15.0, units=c("in"), dpi=300)
 ```

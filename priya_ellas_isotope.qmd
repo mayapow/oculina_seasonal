@@ -260,13 +260,13 @@ pairs(emm_d15N_hs)
 
 ```
 
-```{r, fig.width = 8}
+```{r}
 #plot of data to look at overlap
 iso_d13C_d15N <- ggplot(iso_nov24, aes(x = d13C, y=d15N, color = algae_host))+
   
   geom_point() +
   
-  theme_gray(base_size = 14)+
+  theme_minimal(base_size = 14)+
   
   labs(x = expression(paste(delta^{13}, "C (‰, V-PDB)")), 
        y = expression(paste(delta^{15}, "N (‰, air)")))+
