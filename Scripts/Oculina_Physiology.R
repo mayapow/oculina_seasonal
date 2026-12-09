@@ -26,9 +26,9 @@ library(SIBER)
 library(sf)
 
 
-#### SOLO SCATTER PLOTS BY DEPTH/SA ####
+#SOLO SCATTER PLOTS BY DEPTH/SA 
 
-#===Isotopes, 4 plots: Host C and N, Algae C and N, here is organization====
+#===Isotopes, 4 plots: Host C and N, Algae C and N, below is data organization====
 #organizing data
 # function to calculate standard error (SE)
 se_fun <- function(x) {
@@ -56,7 +56,7 @@ depth_cols <- c(
   "Shallow Symbiotic" = "#0000FF"
 )
 
-#===HOST d13C by depth/sym or apo ====
+#=== scatterplot HOST d13C by depth/sym or apo ====
 host_d13C_summary <- host %>%
   #separates corals into groups
   group_by(depth_sa) %>%
@@ -117,7 +117,7 @@ host_d13C_plot <- ggplot() +
 host_d13C_plot
 
 
-#===ALGAE d13C depth/sym or apo ====
+#=== scatterplot ALGAE d13C depth/sym or apo ====
 algae_d13C_summary <- algae %>%
   group_by(depth_sa) %>%
   summarise(
@@ -166,7 +166,7 @@ algae_d13C_plot <- ggplot() +
 algae_d13C_plot
 
 
-#===HOST d15N depth/sym or apo ====
+#===scatterplot HOST d15N depth/sym or apo ====
 host_d15N_summary <- host %>%
   group_by(depth_sa) %>%
   summarise(
@@ -213,7 +213,7 @@ host_d15N_plot <- ggplot() +
   labs(y = expression(delta^{15}*N~("\u2030")))
 
 
-#===ALGAE d15N depth/sym or apo ====
+#===scatterplot ALGAE d15N depth/sym or apo ====
 algae_d15N_summary <- algae %>%
   group_by(depth_sa) %>%
   summarise(
@@ -260,7 +260,7 @@ algae_d15N_plot <- ggplot() +
   labs(y = expression(delta^{15}*N~("\u2030")))
 
 
-#===ANOVA + TUKEY significance letters for plot====
+#===ANOVA + TUKEY significance letters for scatterplots====
 
 #install.packages("multcompView")
 #library(multcompView)
@@ -615,7 +615,8 @@ ggsave(
 
 
 
-#===SEPARATE HOST + ALGAE ISOTOPE PLOTS BY TREATMENT SIBER====
+###SIBER PLOTS####
+#===SEPARATE HOST + ALGAE ISOTOPE PLOTS BY TREATMENT====
 
 isotope_combined <- bind_rows(
   host %>%
@@ -860,6 +861,8 @@ overlap_tab_nosiber <- lapply(trts, function(t) overlap_nosiber(isotope_combined
 overlap_tab_nosiber
 
 
+
+####PRIYA -- we're using the Siber plots that have outliers removed
 #===removing outliers outside 99% ellipse====
 
 flag_outliers <- function(dat, cutoff = 0.99) {
@@ -940,7 +943,9 @@ lapply(trts, function(t) {
 #PRIYA BELOW ARE IMPORTANT SIBER PLOTS
 #=== SIBER plots with ellipses fit to trimmed data ====
 
-tissue_cols <- c("Host" = "navy", "Algae" = "hotpink2")
+tissue_cols <- c(
+  "Host" = "#A69888",
+  "Algae" = "#9E4770")
 
 make_isotope_plot_trim <- function(group_name, show_outliers = TRUE) {
   
@@ -1095,7 +1100,6 @@ t.test(
 
 
 
-#===H-S====
 #===HOST - SYMBIONT (H - S) offsets====
 library(multcompView)   # needed by get_letters()
 
@@ -1145,7 +1149,96 @@ hs_plot
 ggsave(here("Output", "Nov_2024", "isotopes", "host_minus_sym_offsets.jpg"),
        hs_plot, width = 14, height = 7, dpi = 600)
 
+#===H-S Stats====
+#does the host - symbiont offset differ among treatments?
 
+# Carbon offset
+C_aov <- aov(d13C_diff ~ depth_sa, data = paired_isotopes)
+summary(C_aov)        # F and p
+#             Df Sum Sq Mean Sq F value Pr(>F)
+#depth_sa     2  0.265  0.1324   0.482   0.62
+#Residuals   70 19.237  0.2748 
+
+TukeyHSD(C_aov)       # pairwise differences, 95% CIs, adjusted p
+#                                            diff        lwr       upr     p adj
+#Shallow Aposymbiotic-Deep Aposymbiotic  0.129126437 -0.2701028 0.5283557 0.7198314
+#Shallow Symbiotic-Deep Aposymbiotic     0.009471264 -0.3897580 0.4087005 0.9982224
+#Shallow Symbiotic-Shallow Aposymbiotic -0.119655172 -0.4493079 0.2099975 0.6614126
+
+# Nitrogen offset
+N_aov <- aov(d15N_diff ~ depth_sa, data = paired_isotopes)
+summary(N_aov)
+#Df Sum Sq Mean Sq F value   Pr(>F)    
+#depth_sa     2  24.05  12.026   11.07 6.66e-05 ***
+#Residuals   70  76.05   1.086   
+
+TukeyHSD(N_aov)
+#                                        diff        lwr       upr     p adj
+#Shallow Aposymbiotic-Deep Aposymbiotic 0.082000 -0.7118058 0.8758058 0.9668491
+#Shallow Symbiotic-Deep Aposymbiotic    1.225448  0.4316425 2.0192540 0.0012380
+#Shallow Symbiotic-Shallow Aposymbiotic 1.143448  0.4879847 1.7989118 0.0002448
+
+
+# Mean, SE and n of each offset by treatment
+se <- function(x) sd(x, na.rm = TRUE) / sqrt(sum(!is.na(x)))
+
+paired_isotopes %>%
+  group_by(depth_sa) %>%
+  summarise(n = sum(!is.na(d13C_diff)),
+            C_mean = mean(d13C_diff, na.rm = TRUE), C_se = se(d13C_diff),
+            N_mean = mean(d15N_diff, na.rm = TRUE), N_se = se(d15N_diff))
+#depth_sa                 n C_mean   C_se  N_mean   N_se
+#<fct>                <int>  <dbl>  <dbl>   <dbl>  <dbl>
+# 1 Deep Aposymbiotic       15  0.775 0.119  -0.122  0.0733
+#2 Shallow Aposymbiotic    29  0.904 0.112  -0.0400 0.171 
+#3 Shallow Symbiotic       29  0.784 0.0870  1.10   0.251 
+
+#Assumption checks
+library(car)
+#Levene's test for C offset: do the three treatments have equal variance in the carbon offset
+#Null hypothesis = equal variances. Returns F and p.
+leveneTest(d13C_diff ~ depth_sa, data = paired_isotopes)
+#p = 0.58, so there is no evidence of unequal variances
+
+# Same test for N offset
+leveneTest(d15N_diff ~ depth_sa, data = paired_isotopes)
+# p = 0.003, so variances differ among treatments (assumption violated)
+
+# Shapiro-Wilk test: are the ANOVA residuals (each fragment's distance from its group mean) normally distributed
+# residuals(C_aov) pulls the residuals out of the carbon ANOVA model
+# Null hypothesis = residuals are normal. Returns W (closer to 1 is more normal) and p
+shapiro.test(residuals(C_aov))
+# p = 0.030, mild violation
+
+# same test for the N model
+shapiro.test(residuals(N_aov))
+# p = 0.002, so the residuals are not normal
+
+# FALLBACK TESTS FOR NITROGEN
+# Used bc the assumptions failed for the nitrogen offset
+
+# provides welch_anova_test() and games_howell_test()
+library(rstatix)
+
+# Welch's ANOVA: tests whether the mean nitrogen offset differs among treatments without assuming equal variances
+# returns a Welch F, two df and p
+welch_anova_test(paired_isotopes, d15N_diff ~ depth_sa)
+# F(2, 44.1) = 10.8, p < 0.001.
+
+# Games-Howell post-hoc test: the pairwise follow-up to Welch's ANOVA (like how Tukey follows up ANOVA)
+# gives mean difference, 95% CI, adjusted p val
+games_howell_test(paired_isotopes, d15N_diff ~ depth_sa)
+#      .y.       group1               group2               estimate conf.low conf.high    p.adj p.adj.signif
+# * <chr>     <chr>                <chr>                   <dbl>    <dbl>     <dbl>    <dbl> <chr>       
+#   1 d15N_diff Deep Aposymbiotic    Shallow Aposymbiotic   0.0820   -0.372     0.536 0.899    ns          
+#   2 d15N_diff Deep Aposymbiotic    Shallow Symbiotic      1.23      0.583     1.87  0.000139 ***         
+#   3 d15N_diff Shallow Aposymbiotic Shallow Symbiotic      1.14      0.409     1.88  0.001    ***    
+
+# Kruskal-Wallis test:compares rank order instead of means, so it doesn't assume normality
+# returns chi-squared statistic, df and p.
+kruskal.test(d15N_diff ~ depth_sa, data = paired_isotopes)
+#data:  d15N_diff by depth_sa
+#Kruskal-Wallis chi-squared = 15.93, df = 2, p-value = 0.0003474
 
 
 #===Chlorophyll a ====
@@ -1176,13 +1269,14 @@ chla_sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=chla_pg_sym, f
   geom_boxplot()+
   geom_jitter(alpha=0.8, width=0.2)+
   theme_classic(base_size = 22)+
-  stat_summary(data = sym_chla, aes(x = depth_sa, y = ug_chla_cm), geom = "text", fun = max, vjust = -0.5, size = 8,
+  stat_summary(data = sym_chla, aes(x = depth_sa, y = chla_pg_sym), geom = "text", fun = max, vjust = -0.5, size = 8,
                label = c("a", "a", "b"))+ 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.2))) +   # 20% headroom at the top
   labs(x = "Fragment symbiotic state", y = "Chlorophyll a (pg per symbiont cell)")+
   theme(legend.position = "none")+
   scale_fill_manual(values = c("#CD6090","#FFA500","#0000FF")) #ella change the colors here as you'd like
 chla_sym_nov_depth_sa_box
-ggsave(here("Output", "Nov_2024","chl a", "correct_colors","chla_sym_nov_depth_sa_box.jpg"), device = "jpg", h = 6, w = 10, chla_sym_nov_depth_sa_box)
+ggsave(here("Output", "Nov_2024","chla_symdens_chlapercm", "correct_colors","chla_sym_nov_depth_sa_box.jpg"), device = "jpg", h = 6, w = 10, chla_sym_nov_depth_sa_box)
 
 #===symbiont density by depth/sa====
 sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y = sym_cm2, fill = depth_sa)) +
@@ -1225,52 +1319,88 @@ ggsave(
 
 
 
-#===stats====
-# 1) Chl a 
+#=== 1) Chl a stats ====
+#one way ANOVA: does chl a per cm^2 differ between fragment types
 chla_frag_aov <- aov(ug_chla_cm ~ sa_frag, data = sym_chla_shallow)
 summary(chla_frag_aov)
-Anova(chla_frag_aov)
+
+#one way ANOVA across the three depth_sa groups (deep apo, shallow apo, shallow sym)
+chla_depth_aov <- aov(ug_chla_cm ~ depth_sa, data = sym_chla)
+summary(chla_depth_aov)
 
 # Df Sum Sq Mean Sq F value   Pr(>F)    
 #             Df Sum Sq Mean Sq F value   Pr(>F)    
 # sa_frag      1  19.84  19.844   27.44 2.53e-06 ***
 # Residuals   56  40.49   0.723  
 
-# 2) Symbiont density
+# Tukey post-hoc: for each pair of groups, gives mean difference (diff), 95% CI (lwr, upr), and
+# a p val, tells you which groups differ
+TukeyHSD(chla_depth_aov)
+
+# mean and standard error of chl a for each depth_sa group
+aggregate(ug_chla_cm ~ depth_sa, data = sym_chla,
+          FUN = function(x) c(mean = mean(x), se = sd(x) / sqrt(length(x))))
+#              depth_sa    ug_chla_cm.mean    ug_chla_cm.se
+#1    Deep Aposymbiotic     0.004061096      0.001618701
+#2    Shallow Aposymbiotic     0.218269415   0.081525119
+#3    Shallow Symbiotic     1.388110852      0.207893781
+
+#Welch's one-way ANOVA: same question as the regular ANOVA but doesn't assume equal variances
+oneway.test(ug_chla_cm ~ depth_sa, data = sym_chla, var.equal = FALSE)
+
+#data:  ug_chla_cm and depth_sa
+#F = 25.159, num df = 2.00, denom df = 37.35, p-value = 1.202e-07
+
+#=== 2) Symbiont density stats ====
+# Two-group ANOVA, shallow corals: F and p for symbiotic vs. aposymbiotic fragments
 sym_frag_aov <- aov(sym_cm2 ~ sa_frag, data = sym_chla_shallow)
 summary(sym_frag_aov)
-Anova(sym_frag_aov)
 
 #             Df    Sum Sq   Mean Sq F value Pr(>F)  
 # sa_frag      1 1.294e+12 1.294e+12    3.85 0.0547 .
 # Residuals   56 1.883e+13 3.362e+11        
 
-# 3) Chl a per symbiont
-chla_sym_frag_aov <- aov(chla_pg_sym ~ sa_frag, data = sym_chla_shallow)
-summary(chla_sym_frag_aov)
-Anova(chla_sym_frag_aov)
+# Three-group ANOVA across depth_sa
+sym_depth_aov <- aov(sym_cm2 ~ depth_sa, data = sym_chla)
+summary(sym_depth_aov)
+#            Df    Sum Sq   Mean Sq F value   Pr(>F)    
+#depth_sa     2 5.983e+12 2.992e+12   11.12 6.39e-05 ***
+#Residuals   70 1.883e+13 2.690e+11                     
 
-#             Df Sum Sq Mean Sq F value  Pr(>F)   
-# sa_frag      1   54.2   54.20    9.67 0.00294 **
-# Residuals   56  313.9    5.61    
+TukeyHSD(sym_depth_aov)
+#                                          diff   lwr       upr       p adj
+#Shallow Aposymbiotic-Deep Aposymbiotic 477873.8  82891.75  872855.8 0.0137511
+#Shallow Symbiotic-Deep Aposymbiotic    776646.8 381664.74 1171628.8 0.0000362
+#Shallow Symbiotic-Shallow Aposymbiotic 298773.0 -27372.68  624918.7 0.0792919
 
-# means and SE for chl a and sym density
+aggregate(sym_cm2 ~ depth_sa, data = sym_chla,
+          FUN = function(x) c(mean = mean(x), se = sd(x) / sqrt(length(x))))
+
+#depth_sa sym_cm2.mean sym_cm2.se
+#1    Deep Aposymbiotic      10905.050   2595.046
+#2    Shallow Aposymbiotic   488778.823  66178.896
+#3    Shallow Symbiotic     787551.822 137140.712
+
+#=== 3) Chl a per symbiont stats====
+# Chl a per symbiont: ANOVA by fragment type
+summary(aov(chla_pg_sym ~ sa_frag, data = sym_chla_shallow))
+#Df Sum Sq Mean Sq F value  Pr(>F)   
+#sa_frag      1   54.2   54.20    9.67 0.00294 **
+#Residuals   56  313.9    5.61       
+
+# Mean and SE by fragment type
 sym_chla_shallow %>%
   group_by(sa_frag) %>%
   summarise(n = n(),
-            chla_mean = mean(ug_chla_cm, na.rm = TRUE),
-            chla_se   = sd(ug_chla_cm, na.rm = TRUE) / sqrt(n),
-            sym_mean  = mean(sym_cm2, na.rm = TRUE),
-            sym_se    = sd(sym_cm2, na.rm = TRUE) / sqrt(n))
-
+            mean = mean(chla_pg_sym, na.rm = TRUE),
+            se = sd(chla_pg_sym, na.rm = TRUE) / sqrt(sum(!is.na(chla_pg_sym))))
 #sa_frag          n  mean    se
 #<chr>        <int> <dbl> <dbl>
 #  1 Aposymbiotic    29 0.827 0.316
 #2 Symbiotic       29 2.76  0.536
 
 
-
-#===Everything below this you should not need! Was for my 395 and seasonal work====
+#===PRIYA Everything below this you should not need! Was for my 395 and seasonal work====
 
 #NOT USING ======Ash Free Dry Weight ========
 
