@@ -97,7 +97,7 @@ iso_d13C_depth_sa_holo <- ggplot(iso_nov24_holo, aes(x = depth_sa, y=d13C_holo, 
    theme(axis.text.x = element_blank()) +
   theme(axis.title.x = element_blank()) +
   
-  geom_text(data = label_iso_13c, aes(x = depth_sa, y = Inf, label = letter, vjust = 1), inherit.aes = FALSE) +
+  #geom_text(data = label_iso_13c, aes(x = depth_sa, y = Inf, label = letter, vjust = 1), inherit.aes = FALSE) +
   
   #stat_summary(data = iso_nov24_holo, 
   #             aes(x = depth_sa, y = d13C_holo), 
@@ -145,7 +145,7 @@ iso_d15N_depth_sa
 label_iso_15n <- iso_nov24_holo %>%
   group_by(depth_sa) %>%
   summarize(max_y = max(d15N_holo, na.rm = TRUE)) %>%
-  mutate(letter = c("b", "b", "a"))
+  mutate(letter = c("a", "a", "b"))
 
 iso_d15N_depth_sa_holo <- ggplot(iso_nov24_holo, aes(x = depth_sa, y=d15N_holo, fill = depth_sa))+
   geom_boxplot(outlier.shape = NA)+
@@ -262,16 +262,28 @@ pairs(emm_d15N_hs)
 
 ```{r}
 #plot of data to look at overlap
+library(ggh4x)
+
+strip_colors <- strip_themed(
+  background_x = elem_list_rect(fill = c("lightpink2", "tan1", "royalblue1")),
+  text_x = elem_list_text(colour = c("black", "black", "black"))
+)
+
 iso_d13C_d15N <- ggplot(iso_nov24, aes(x = d13C, y=d15N, color = algae_host))+
   
   geom_point() +
   
+  scale_color_manual(values = c("Algae" = "aquamarine3", "Host" = "bisque3")) +
+  
   theme_minimal(base_size = 14)+
   
   labs(x = expression(paste(delta^{13}, "C (‰, V-PDB)")), 
-       y = expression(paste(delta^{15}, "N (‰, air)")))+
+       y = expression(paste(delta^{15}, "N (‰, air)")),
+       color = "",
+       fill = "")+
   
-  facet_wrap(~depth_sa) +
+  
+  facet_wrap2(~ depth_sa, strip = strip_colors) +
   
   stat_ellipse(aes(group = interaction(algae_host, depth_sa), 
                    fill = algae_host, 
@@ -280,10 +292,15 @@ iso_d13C_d15N <- ggplot(iso_nov24, aes(x = d13C, y=d15N, color = algae_host))+
                level = 0.95,
                type = "norm",
                geom = "polygon") +
-  theme(legend.position = "bottom")
+  
+  scale_fill_manual(values = c("Algae" = "aquamarine3", "Host" = "bisque3")) +
+  
+  
+  
+  theme(legend.position = "bottom") 
+  
 
 iso_d13C_d15N
-
 
 ```
 

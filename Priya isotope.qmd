@@ -360,7 +360,7 @@ iso_ocu_div <- iso_ocu_merge |>
 **In Figure: isotope richness scatter**
 
 ```{r}
-#library(ggpubr)
+library(ggpubr)
 iso_rich_15n <- ggplot(iso_ocu_div, aes(x = Richness, y= diff_15N, color = depth_sa.x))+
   geom_point() +
   
