@@ -1269,13 +1269,14 @@ chla_sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y=chla_pg_sym, f
   geom_boxplot()+
   geom_jitter(alpha=0.8, width=0.2)+
   theme_classic(base_size = 22)+
-  stat_summary(data = sym_chla, aes(x = depth_sa, y = ug_chla_cm), geom = "text", fun = max, vjust = -0.5, size = 8,
+  stat_summary(data = sym_chla, aes(x = depth_sa, y = chla_pg_sym), geom = "text", fun = max, vjust = -0.5, size = 8,
                label = c("a", "a", "b"))+ 
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.2))) +   # 20% headroom at the top
   labs(x = "Fragment symbiotic state", y = "Chlorophyll a (pg per symbiont cell)")+
   theme(legend.position = "none")+
   scale_fill_manual(values = c("#CD6090","#FFA500","#0000FF")) #ella change the colors here as you'd like
 chla_sym_nov_depth_sa_box
-ggsave(here("Output", "Nov_2024","chl a", "correct_colors","chla_sym_nov_depth_sa_box.jpg"), device = "jpg", h = 6, w = 10, chla_sym_nov_depth_sa_box)
+ggsave(here("Output", "Nov_2024","chla_symdens_chlapercm", "correct_colors","chla_sym_nov_depth_sa_box.jpg"), device = "jpg", h = 6, w = 10, chla_sym_nov_depth_sa_box)
 
 #===symbiont density by depth/sa====
 sym_nov_depth_sa_box <- ggplot(sym_chla, aes(x = depth_sa, y = sym_cm2, fill = depth_sa)) +
